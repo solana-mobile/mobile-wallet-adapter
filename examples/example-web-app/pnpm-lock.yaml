@@ -71,8 +71,8 @@ importers:
         specifier: ^6.3.0
         version: 6.3.0(vite@8.3.5(@types/node@26.6.6))
       agent-browser:
-        specifier: ^0.44.0
-        version: 0.44.0
+        specifier: ^0.45.0
+        version: 0.45.0
       eslint:
         specifier: ^10.15.0
         version: 10.15.0
@@ -112,42 +112,42 @@ importers:
 
 packages:
 
-  '@agent-browser/cli-darwin-arm64@0.44.0':
-    resolution: {integrity: sha512-wI2TZs5jCQsldRougSJiXzafsvXQJuKY6Jb/Q9euT/1CBfr926ev10K1SOAkEDRIIuJW4a894LN5wrhRDk+wlQ==}
+  '@agent-browser/cli-darwin-arm64@0.45.0':
+    resolution: {integrity: sha512-5oXJso0waXDJ4JhRlf0HMFWPfzCVGCDsAmQKrN05cDluqCCUj55ImWK0XEtiFkjwdJDpHJIJV3f6OOJD+K85Bg==}
     cpu: [arm64]
     os: [darwin]
 
-  '@agent-browser/cli-darwin-x64@0.44.0':
-    resolution: {integrity: sha512-Y/oun8VYYGqCjItCrXztwF2AZM4VvjYd8dnGjUl22QKr3+J0jqhWiOVkC+cpWvzyHoV9CypMwjwW8tuCGJzOiw==}
+  '@agent-browser/cli-darwin-x64@0.45.0':
+    resolution: {integrity: sha512-ILY9co+hxsupMFvKsh+qi3+5I2QiDM44eEgf/3S8scKpP4rVX/vXEk6gScJQ9fw4qQyg37A58JLqbVSZbKUsbw==}
     cpu: [x64]
     os: [darwin]
 
-  '@agent-browser/cli-linux-arm64-gnu@0.44.0':
-    resolution: {integrity: sha512-/sE4wYAy+UskWTaktVruDT4Xfv9e2beMo2y3TLXtpNsBFmI47JdSUeWBHIS1DkBrP1QhinrNdWxcLz9PWjHt3w==}
+  '@agent-browser/cli-linux-arm64-gnu@0.45.0':
+    resolution: {integrity: sha512-CpYFt3QaKtnKoytgXHt/pdQjN5ZSC179YrXXhLATEGxNhyJgfuSyHGPrAtfSJ1EKDEWwhcf7Lm1yn7UKBiT8XQ==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@agent-browser/cli-linux-arm64-musl@0.44.0':
-    resolution: {integrity: sha512-0+TCqRf1frUrrGHEyWh7tWvNB3O1wUJVju7JSVC7dItLvKAn4h8Vxqp/gXodEGchqiRdw1T2Loa2CKBa+c0Nug==}
+  '@agent-browser/cli-linux-arm64-musl@0.45.0':
+    resolution: {integrity: sha512-LN9wXyxic18Lotfdm0K3KN/Q5dHkYJgXL+ppx4PyGMe2p0mGdOmvQsrNLF+e2iyk9+KLWWN8Y7DnJ9kejrGs3w==}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@agent-browser/cli-linux-x64-gnu@0.44.0':
-    resolution: {integrity: sha512-3CzMurofm16tQ18mEKe/YLOZGVSDpInhILlccDrkd72en/KccQnFYzw4Pid/u2Nq6tL6ufT/5pyaJGzfHhyuwA==}
+  '@agent-browser/cli-linux-x64-gnu@0.45.0':
+    resolution: {integrity: sha512-3Ep+BDxFHLEqPElw/68w1OWJNs+/ucQ9RvJ47O2weqsXCLvjiDF2pmVhteXcMgbH0hUI3QK6+LG3/2ZIuC2jBQ==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@agent-browser/cli-linux-x64-musl@0.44.0':
-    resolution: {integrity: sha512-c1/JWPXG+g859WcCXrpgOFCD9Tig1+2a/jwOeEKYSBIFNwnmi1q7inR7oTFd1euWhELoMy0ovO19Ae2p/UAJOw==}
+  '@agent-browser/cli-linux-x64-musl@0.45.0':
+    resolution: {integrity: sha512-Tv3kZpTPFUZ7HFJj4yv5RX7ZkYaopnV9ARanKqpNI2H+hyHpV1Nb9icVLyshZdUCMRyU5rem6+YD5ZIXjv2HOg==}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@agent-browser/cli-win32-x64-msvc@0.44.0':
-    resolution: {integrity: sha512-S+Vs7mTXpjwLBSdA6ZzESLavQ5saiijaNWQfYN9yoVsQ2aYOKnu5zkZIxsaWjjJ1Too6pylR3g0ijLaTWZYjkQ==}
+  '@agent-browser/cli-win32-x64-msvc@0.45.0':
+    resolution: {integrity: sha512-rxOyErhSwNpEh9o+fJke8NCGrVRJ0j3BtdsX7HV5qpHq2OE0UDPgkIZFPaz+bzjRLCmqTNXLh20NAFqWDYXoRQ==}
     cpu: [x64, arm64]
     os: [win32]
 
@@ -625,8 +625,8 @@ packages:
     engines: {node: '>=0.4.0'}
     hasBin: true
 
-  agent-browser@0.44.0:
-    resolution: {integrity: sha512-OIrY/BlPwdg8XB9rzEbBuDva0S/lQmQBCW735y+B80kDvZ8CDQsuYV8i6hmUr70qIZeTyjd74aymlUzHKbvO4Q==}
+  agent-browser@0.45.0:
+    resolution: {integrity: sha512-lzdtbRwTthLy/2FyxYBWpiI7rg6CGojoVjym1UP59hWwdTYDGSO13XwzQiEvYaInvDstHmNC5UBW7rXp6vMXMA==}
     engines: {node: '>=22.0.0'}
     hasBin: true
 
@@ -1533,25 +1533,25 @@ packages:
 
 snapshots:
 
-  '@agent-browser/cli-darwin-arm64@0.44.0':
+  '@agent-browser/cli-darwin-arm64@0.45.0':
     optional: true
 
-  '@agent-browser/cli-darwin-x64@0.44.0':
+  '@agent-browser/cli-darwin-x64@0.45.0':
     optional: true
 
-  '@agent-browser/cli-linux-arm64-gnu@0.44.0':
+  '@agent-browser/cli-linux-arm64-gnu@0.45.0':
     optional: true
 
-  '@agent-browser/cli-linux-arm64-musl@0.44.0':
+  '@agent-browser/cli-linux-arm64-musl@0.45.0':
     optional: true
 
-  '@agent-browser/cli-linux-x64-gnu@0.44.0':
+  '@agent-browser/cli-linux-x64-gnu@0.45.0':
     optional: true
 
-  '@agent-browser/cli-linux-x64-musl@0.44.0':
+  '@agent-browser/cli-linux-x64-musl@0.45.0':
     optional: true
 
-  '@agent-browser/cli-win32-x64-msvc@0.44.0':
+  '@agent-browser/cli-win32-x64-msvc@0.45.0':
     optional: true
 
   '@babel/code-frame@7.29.7':
@@ -2019,15 +2019,15 @@ snapshots:
 
   acorn@8.19.0: {}
 
-  agent-browser@0.44.0:
+  agent-browser@0.45.0:
     optionalDependencies:
-      '@agent-browser/cli-darwin-arm64': 0.44.0
-      '@agent-browser/cli-darwin-x64': 0.44.0
-      '@agent-browser/cli-linux-arm64-gnu': 0.44.0
-      '@agent-browser/cli-linux-arm64-musl': 0.44.0
-      '@agent-browser/cli-linux-x64-gnu': 0.44.0
-      '@agent-browser/cli-linux-x64-musl': 0.44.0
-      '@agent-browser/cli-win32-x64-msvc': 0.44.0
+      '@agent-browser/cli-darwin-arm64': 0.45.0
+      '@agent-browser/cli-darwin-x64': 0.45.0
+      '@agent-browser/cli-linux-arm64-gnu': 0.45.0
+      '@agent-browser/cli-linux-arm64-musl': 0.45.0
+      '@agent-browser/cli-linux-x64-gnu': 0.45.0
+      '@agent-browser/cli-linux-x64-musl': 0.45.0
+      '@agent-browser/cli-win32-x64-msvc': 0.45.0
 
   ajv@6.15.0:
     dependencies:
