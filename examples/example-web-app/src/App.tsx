@@ -4,6 +4,7 @@ import type {
     SolanaSignInInput,
     SolanaSignMessageFeature,
     SolanaSignTransactionFeature,
+    SolanaTransactionVersion,
 } from '@solana/wallet-standard-features';
 import {
     SolanaSignAndSendTransaction,
@@ -28,7 +29,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { base58Encode } from './base58.js';
 import { CHAIN, config, EXPLORER_CLUSTER } from './config.js';
 import { describeError, walletCall, WalletError } from './errors.js';
-import { buildMemoTransaction, type TransactionVersion } from './memoTransaction.js';
+import { buildMemoTransaction } from './memoTransaction.js';
 import {
     confirmSignature,
     getBalance,
@@ -217,7 +218,7 @@ export function App() {
     const memoTransaction = (
         feePayer: WalletAccount,
         { blockhash }: { blockhash: Uint8Array },
-        supportedVersions: readonly TransactionVersion[],
+        supportedVersions: readonly SolanaTransactionVersion[],
     ) =>
         buildMemoTransaction(
             feePayer.publicKey as Uint8Array,
