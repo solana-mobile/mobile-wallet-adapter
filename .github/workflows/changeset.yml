@@ -1,4 +1,4 @@
-name: Create Release PR or Publish to npm
+name: Version PR
 
 on:
   push:
@@ -8,19 +8,12 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-permissions:
-  contents: write
-  pull-requests: write
-  id-token: write
+permissions: {}
 
 jobs:
-  publish-canary:
+  version-pr:
     if: ${{ !github.event.repository.fork }}
     runs-on: ubuntu-latest
-    environment: npm-publish
-    permissions:
-      contents: read
-      id-token: write
     defaults:
       run:
         working-directory: ./js
@@ -43,7 +36,6 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-          registry-url: 'https://registry.npmjs.org'
 
       - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
         with:
@@ -54,72 +46,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Check for pending changesets
-        id: pending-changesets
-        run: |
-          if find .changeset -maxdepth 1 -name '*.md' -print -quit | grep -q .; then
-            echo "has_changesets=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "has_changesets=false" >> "$GITHUB_OUTPUT"
-            echo "No changesets found, skipping canary publish"
-          fi
-
-      - name: Version packages for canary publish
-        if: steps.pending-changesets.outputs.has_changesets == 'true'
-        run: pnpm changeset version --snapshot canary
-
-      - name: Build canary packages
-        if: steps.pending-changesets.outputs.has_changesets == 'true'
-        run: pnpm build
-
-      - name: Publish canary packages to npm
-        if: steps.pending-changesets.outputs.has_changesets == 'true'
-        run: pnpm changeset publish --tag canary
-        env:
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
-
-  release:
-    if: ${{ !github.event.repository.fork }}
-    runs-on: ubuntu-latest
-    environment: npm-publish
-    defaults:
-      run:
-        working-directory: ./js
-
-    steps:
-      - name: Generate GitHub App token
-        id: app-token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        with:
-          app-id: ${{ secrets.PR_BOT_APP_ID }}
-          private-key: ${{ secrets.PR_BOT_PRIVATE_KEY }}
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-          # Make sure the value of GITHUB_TOKEN will not be persisted in repo's config
-          persist-credentials: false
-
-      - name: set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-          registry-url: 'https://registry.npmjs.org'
-
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
-        with:
-          cache: true
-          cache_dependency_path: 'js/pnpm-lock.yaml'
-          package_json_file: 'js/package.json'
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Create Release PR or Publish to npm
+      - name: Create or update the version PR
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           github-token: ${{ steps.app-token.outputs.token }}
-          publish-script: pnpm publish-packages
           commit-message: "chore: version packages"
           pr-title: "Bump JS Packages"
           cwd: ./js

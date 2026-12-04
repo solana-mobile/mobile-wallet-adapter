@@ -1,0 +1,23 @@
+name: Prod source
+
+on:
+  pull_request:
+    branches: [ production ]
+    types: [ opened, synchronize, reopened, edited ]
+
+permissions: {}
+
+jobs:
+  prod-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require main as the source branch
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ "$HEAD_REF" != main ] || [ "$HEAD_REPO" != "$REPO" ]; then
+            echo "::error::PRs into production must come from $REPO:main, not $HEAD_REPO:$HEAD_REF"
+            exit 1
+          fi
