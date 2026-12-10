@@ -59,10 +59,16 @@ jobs:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           GH_REPO: ${{ github.repository }}
         run: |
+          # the changesets step leaves the checkout on the version PR branch; read main's manifests
+          git checkout --force --detach "$GITHUB_SHA"
           unpublished=""
           while read -r pkg; do
-            # npm view fails for an unpublished version; the || list keeps that from aborting under bash -e
-            [ -n "$(npm view "$pkg" version 2>/dev/null)" ] || unpublished+="- \`$pkg\`"$'\n'
+            out=$(npm view "$pkg" version 2>&1) && continue
+            if ! grep -q E404 <<< "$out"; then
+              echo "::error::npm view $pkg failed: $out"
+              exit 1
+            fi
+            unpublished+="- \`$pkg\`"$'\n'
           done < <(jq -r 'select(.private != true) | "\(.name)@\(.version)"' packages/*/package.json)
           if [ -z "$unpublished" ]; then
             echo "::notice::Every package version is already on npm; no promotion PR needed"
