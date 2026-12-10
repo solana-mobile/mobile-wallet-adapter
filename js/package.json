@@ -27,7 +27,7 @@
         "eslint": "^10.15.0",
         "eslint-plugin-simple-import-sort": "^14.0.0",
         "jsdom": "^31.0.1",
-        "prettier": "3.10.0",
+        "prettier": "3.10.1",
         "shx": "^0.4.0",
         "tsdown": "^0.23.7",
         "turbo": "^2.11.13",
