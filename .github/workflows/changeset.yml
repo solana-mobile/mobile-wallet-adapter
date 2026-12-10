@@ -53,3 +53,35 @@ jobs:
           commit-message: "chore: version packages"
           pr-title: "Bump JS Packages"
           cwd: ./js
+
+      - name: Open or update the production promotion PR
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          unpublished=""
+          while read -r pkg; do
+            # npm view fails for an unpublished version; the || list keeps that from aborting under bash -e
+            [ -n "$(npm view "$pkg" version 2>/dev/null)" ] || unpublished+="- \`$pkg\`"$'\n'
+          done < <(jq -r 'select(.private != true) | "\(.name)@\(.version)"' packages/*/package.json)
+          if [ -z "$unpublished" ]; then
+            echo "::notice::Every package version is already on npm; no promotion PR needed"
+            exit 0
+          fi
+
+          if ! gh api "repos/$GH_REPO/branches/production" --silent 2>/dev/null; then
+            echo "::notice::No production branch yet; skipping the promotion PR"
+            exit 0
+          fi
+          if [ "$(gh api "repos/$GH_REPO/compare/production...main" --jq .ahead_by)" -eq 0 ]; then
+            echo "::notice::main has nothing production lacks; skipping the promotion PR"
+            exit 0
+          fi
+
+          printf 'Merging this publishes to the npm latest tag:\n\n%s\nMerge it with a merge commit, not squash or rebase.\n' "$unpublished" > "$RUNNER_TEMP/promotion.md"
+          number=$(gh pr list --base production --head main --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --body-file "$RUNNER_TEMP/promotion.md"
+          else
+            gh pr create --base production --head main --title "Release to production" --body-file "$RUNNER_TEMP/promotion.md"
+          fi

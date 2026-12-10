@@ -65,3 +65,8 @@ jobs:
       - name: '[wallet-adapter-mobile] Pre-Publish'
         working-directory: 'js/packages/wallet-adapter-mobile'
         run: pnpm prepublishOnly
+
+      - name: '[js] Publish previews to pkg.pr.new'
+        if: ${{ !github.event.repository.fork && github.event_name != 'release' }}
+        working-directory: 'js/'
+        run: pnpm dlx pkg-pr-new@0.0.95 publish --pnpm './packages/*'
