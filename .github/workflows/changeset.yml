@@ -61,6 +61,7 @@ jobs:
         run: |
           # the changesets step leaves the checkout on the version PR branch; read main's manifests
           git checkout --force --detach "$GITHUB_SHA"
+          pkgs=$(jq -r 'select(.private != true) | "\(.name)@\(.version)"' packages/*/package.json)
           unpublished=""
           while read -r pkg; do
             out=$(npm view "$pkg" version 2>&1) && continue
@@ -69,7 +70,7 @@ jobs:
               exit 1
             fi
             unpublished+="- \`$pkg\`"$'\n'
-          done < <(jq -r 'select(.private != true) | "\(.name)@\(.version)"' packages/*/package.json)
+          done <<< "$pkgs"
           if [ -z "$unpublished" ]; then
             echo "::notice::Every package version is already on npm; no promotion PR needed"
             exit 0
