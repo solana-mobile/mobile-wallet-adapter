@@ -14,7 +14,7 @@ jobs:
   build:
     name: ${{ matrix.example.name }} (${{ matrix.version }})
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -77,4 +77,15 @@ jobs:
         working-directory: 'js/'
         run: |
           cd React${{ matrix.version }}${{ matrix.example.suffix }}/android
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          # Retry only when Gradle failed to download something; real build errors fail at once.
+          set -o pipefail
+          for attempt in 1 2 3; do
+            if ./gradlew assembleDebug --no-daemon --stacktrace 2>&1 | tee "gradle-$attempt.log"; then
+              exit 0
+            fi
+            if ! grep -q -E 'Archive is not a ZIP archive|Could not GET|Could not resolve|Failed to install the following SDK components|Received status code|was not found in any of the following sources' "gradle-$attempt.log"; then
+              exit 1
+            fi
+            echo "::warning::Gradle attempt $attempt failed on a download; retrying"
+          done
+          exit 1
