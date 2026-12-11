@@ -1,5 +1,11 @@
 # @solana-mobile/mobile-wallet-adapter-protocol
 
+## 3.0.3
+
+### Patch Changes
+
+- 82cb62f: Rebuild with the updated build tooling. No functional changes.
+
 ## 3.0.2
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @solana-mobile/mobile-wallet-adapter-walletlib
 
+## 1.4.7
+
+### Patch Changes
+
+- 82cb62f: Rebuild with the updated build tooling. No functional changes.
+
 ## 1.4.6
 
 ### Patch Changes
