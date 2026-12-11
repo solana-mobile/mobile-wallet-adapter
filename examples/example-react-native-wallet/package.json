@@ -31,11 +31,11 @@
         "react-native-url-polyfill": "^4.0.0"
     },
     "devDependencies": {
-        "@babel/core": "^7.29.13",
-        "@babel/runtime": "^7.29.13",
-        "@react-native-community/cli": "21.0.0",
-        "@react-native-community/cli-platform-android": "21.0.0",
-        "@react-native-community/cli-platform-ios": "21.0.0",
+        "@babel/core": "^7.29.17",
+        "@babel/runtime": "^7.29.17",
+        "@react-native-community/cli": "21.1.1",
+        "@react-native-community/cli-platform-android": "21.1.1",
+        "@react-native-community/cli-platform-ios": "21.1.1",
         "@react-native/babel-preset": "0.88.1",
         "@react-native/codegen": "0.88.1",
         "@react-native/eslint-config": "0.88.1",
