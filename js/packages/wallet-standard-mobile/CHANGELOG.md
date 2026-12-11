@@ -1,5 +1,13 @@
 # @solana-mobile/wallet-standard-mobile
 
+## 0.7.2
+
+### Patch Changes
+
+- 82cb62f: Rebuild with the updated build tooling. No functional changes.
+- Updated dependencies [82cb62f]
+    - @solana-mobile/mobile-wallet-adapter-protocol@3.0.3
+
 ## 0.7.1
 
 ### Patch Changes
