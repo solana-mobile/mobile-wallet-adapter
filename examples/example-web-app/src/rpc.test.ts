@@ -16,6 +16,7 @@ function stubRpc(handler: (method: string, params: unknown[]) => unknown) {
 
 afterEach(() => {
     vi.unstubAllGlobals();
+    vi.useRealTimers();
 });
 
 describe('confirmSignature', () => {
@@ -65,14 +66,15 @@ describe('confirmSignature', () => {
     });
 
     it('does not wait past the deadline between polls, or accept a later status', async () => {
+        vi.useFakeTimers();
         const statuses = [null, { err: null, confirmationStatus: 'confirmed' }];
         const fetchMock = stubRpc(() => ({ value: [statuses.shift()] }));
-        const startedAt = Date.now();
 
-        await expect(confirmSignature('http://rpc.test', 'sig', { timeoutMs: 20, pollMs: 1_000 })).rejects.toThrow(
-            'Timed out waiting for confirmation',
-        );
-        expect(Date.now() - startedAt).toBeLessThan(500);
+        const confirmation = confirmSignature('http://rpc.test', 'sig', { timeoutMs: 20, pollMs: 1_000 });
+        const rejection = expect(confirmation).rejects.toThrow('Timed out waiting for confirmation');
+        await vi.advanceTimersByTimeAsync(20);
+
+        await rejection;
         expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 
