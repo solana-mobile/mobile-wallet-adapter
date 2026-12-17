@@ -37,7 +37,7 @@
     "devDependencies": {
         "@eslint/js": "^10.0.1",
         "@noble/curves": "^2.4.0",
-        "@noble/hashes": "^2.4.0",
+        "@noble/hashes": "^2.5.0",
         "@types/node": "26.6.11",
         "@types/react": "^19.3.3",
         "@types/react-dom": "^19.3.0",
