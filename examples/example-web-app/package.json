@@ -23,7 +23,7 @@
         "tunnel:start": "ngrok http 3002"
     },
     "dependencies": {
-        "@fontsource-variable/inter": "^5.3.0",
+        "@fontsource-variable/inter": "^5.3.1",
         "@solana-mobile/mobile-wallet-adapter-protocol": "link:../../js/packages/mobile-wallet-adapter-protocol",
         "@solana-mobile/wallet-standard-mobile": "link:../../js/packages/wallet-standard-mobile",
         "@solana/wallet-standard-features": "^1.5.0",
