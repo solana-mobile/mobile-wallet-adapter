@@ -11,8 +11,8 @@ Every change costs a maintainer two things: reproducing the problem, and then ve
 The workflow is:
 
 1. **Search existing issues.** Someone may already have reported it.
-2. **File an issue** using the [bug report](https://github.com/solana-mobile/mobile-wallet-adapter/issues/new?template=bug_report.yml) or [feature request](https://github.com/solana-mobile/mobile-wallet-adapter/issues/new?template=feature_request.yml) template. Fill in every required field. For bug reports, the triage bot sends incomplete reports back for more detail.
-3. **Wait for triage.** For bug reports, a maintainer or the triage bot confirms the reproduction and labels the issue `ready-for-engineering`. Maintainers review feature requests separately.
+2. **File an issue** using the [bug report](https://github.com/solana-mobile/mobile-wallet-adapter/issues/new?template=bug_report.yml) or [feature request](https://github.com/solana-mobile/mobile-wallet-adapter/issues/new?template=feature_request.yml) template. Fill in every required field.
+3. **Wait for triage.** For bug reports, a maintainer confirms the reproduction and labels the issue `ready-for-engineering`. Maintainers review feature requests separately.
 4. **A maintainer picks it up.** The fix lands in a pull request that references your issue, and you'll be notified when it closes.
 
 If you already know the fix, describe it in the issue: the root cause, the files involved, or a code snippet. That shortens the path from report to release.
