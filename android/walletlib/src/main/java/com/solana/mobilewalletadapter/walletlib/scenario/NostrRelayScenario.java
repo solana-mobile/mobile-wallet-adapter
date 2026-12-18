@@ -161,7 +161,7 @@ public class NostrRelayScenario extends BaseScenario {
     public MessageReceiver createMessageReceiver() {
         return new MobileWalletAdapterSession(this,
                 new MobileWalletAdapterServer(mMobileWalletAdapterConfig, mIoLooper, mMethodHandlers),
-                mSessionStateCallbacks
+                establishedSessionCallbacks(mSessionStateCallbacks)
         );
     }
 

@@ -216,7 +216,7 @@ public class RemoteWebSocketServerScenario extends BaseScenario {
         return new MobileWalletAdapterSession(
                 this,
                 new MobileWalletAdapterServer(mMobileWalletAdapterConfig, mIoLooper, mMethodHandlers),
-                mSessionStateCallbacks);
+                establishedSessionCallbacks(mSessionStateCallbacks));
     }
 
     @GuardedBy("mLock")

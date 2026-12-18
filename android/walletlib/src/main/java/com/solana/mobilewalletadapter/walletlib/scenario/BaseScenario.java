@@ -15,6 +15,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.solana.mobilewalletadapter.common.ProtocolContract;
+import com.solana.mobilewalletadapter.common.protocol.MobileWalletAdapterSessionCommon;
 import com.solana.mobilewalletadapter.common.protocol.SessionProperties;
 import com.solana.mobilewalletadapter.common.util.NotifyingCompletableFuture;
 import com.solana.mobilewalletadapter.walletlib.authorization.AuthIssuerConfig;
@@ -170,6 +171,35 @@ public abstract class BaseScenario implements Scenario {
 
     @Override
     public abstract void close();
+
+    // Per-session: connections that never complete session establishment must not affect client counts
+    @NonNull
+    /*package*/ static MobileWalletAdapterSessionCommon.StateCallbacks establishedSessionCallbacks(
+            @NonNull MobileWalletAdapterSessionCommon.StateCallbacks callbacks) {
+        return new MobileWalletAdapterSessionCommon.StateCallbacks() {
+            private boolean mEstablished; // N.B. session invokes callbacks while holding its lock
+
+            @Override
+            public void onSessionEstablished() {
+                mEstablished = true;
+                callbacks.onSessionEstablished();
+            }
+
+            @Override
+            public void onSessionClosed() {
+                if (mEstablished) {
+                    callbacks.onSessionClosed();
+                }
+            }
+
+            @Override
+            public void onSessionError() {
+                if (mEstablished) {
+                    callbacks.onSessionError();
+                }
+            }
+        };
+    }
 
     public static class ConnectionFailedException extends RuntimeException {
         public ConnectionFailedException(@NonNull String message) {
