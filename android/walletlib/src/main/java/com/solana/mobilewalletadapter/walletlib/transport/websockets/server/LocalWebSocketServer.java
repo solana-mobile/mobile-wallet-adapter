@@ -10,7 +10,6 @@ import androidx.annotation.NonNull;
 
 import com.solana.mobilewalletadapter.common.WebSocketsTransportContract;
 import com.solana.mobilewalletadapter.common.protocol.MessageReceiver;
-import com.solana.mobilewalletadapter.common.protocol.MessageSender;
 import com.solana.mobilewalletadapter.walletlib.scenario.LocalWebSocketServerScenario;
 
 import org.java_websocket.WebSocket;
@@ -19,10 +18,12 @@ import org.java_websocket.WebSocketImpl;
 import org.java_websocket.WebSocketServerFactory;
 import org.java_websocket.drafts.Draft;
 import org.java_websocket.drafts.Draft_6455;
+import org.java_websocket.exceptions.WebsocketNotConnectedException;
 import org.java_websocket.handshake.ClientHandshake;
 import org.java_websocket.protocols.Protocol;
 import org.java_websocket.server.WebSocketServer;
 
+import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.ByteBuffer;
 import java.nio.channels.ByteChannel;
@@ -88,7 +89,13 @@ public class LocalWebSocketServer extends WebSocketServer {
         final MobileWalletAdapterWebSocket ws = (MobileWalletAdapterWebSocket) conn;
         final MessageReceiver mr = mScenario.createMessageReceiver();
         ws.messageReceiver = mr;
-        mr.receiverConnected(ws);
+        mr.receiverConnected(bytes -> {
+            try {
+                ws.send(bytes);
+            } catch (WebsocketNotConnectedException e) {
+                throw new IOException("WebSocket not connected", e);
+            }
+        });
     }
 
     @Override
@@ -146,7 +153,7 @@ public class LocalWebSocketServer extends WebSocketServer {
         }
     }
 
-    private static class MobileWalletAdapterWebSocket extends WebSocketImpl implements MessageSender {
+    private static class MobileWalletAdapterWebSocket extends WebSocketImpl {
         private MessageReceiver messageReceiver; // valid only after opened
 
         public MobileWalletAdapterWebSocket(WebSocketAdapter a, Draft d) {

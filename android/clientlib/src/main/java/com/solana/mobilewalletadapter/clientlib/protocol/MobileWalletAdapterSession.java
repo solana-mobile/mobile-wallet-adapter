@@ -144,7 +144,7 @@ public class MobileWalletAdapterSession extends MobileWalletAdapterSessionCommon
         final ECPublicKey otherPublicKey;
         try {
             otherPublicKey = ECDSAKeys.decodeP256PublicKey(message);
-        } catch (UnsupportedOperationException e) {
+        } catch (UnsupportedOperationException | IllegalArgumentException e) {
             throw new SessionMessageException("Failed creating EC public key from HELLO_RSP", e);
         }
 

@@ -17,6 +17,7 @@ import com.solana.mobilewalletadapter.common.protocol.MessageSender;
 
 import org.java_websocket.client.WebSocketClient;
 import org.java_websocket.drafts.Draft_6455;
+import org.java_websocket.exceptions.WebsocketNotConnectedException;
 import org.java_websocket.handshake.ServerHandshake;
 import org.java_websocket.protocols.Protocol;
 
@@ -218,10 +219,14 @@ public class ReflectorWebSocket implements MessageSender {
         if (mState != State.REFLECTION_ESTABLISHED) {
             throw new IOException("Send failed; reflection not established");
         }
-        if (mWebSocketClient.getProtocol().acceptProvidedProtocol(WebSocketsTransportContract.WEBSOCKETS_BASE64_PROTOCOL)) {
-            mWebSocketClient.send(Base64.encodeToString(message, Base64.DEFAULT));
-        } else {
-            mWebSocketClient.send(message);
+        try {
+            if (mWebSocketClient.getProtocol().acceptProvidedProtocol(WebSocketsTransportContract.WEBSOCKETS_BASE64_PROTOCOL)) {
+                mWebSocketClient.send(Base64.encodeToString(message, Base64.DEFAULT));
+            } else {
+                mWebSocketClient.send(message);
+            }
+        } catch (WebsocketNotConnectedException e) {
+            throw new IOException("Send failed; WebSocket not connected", e);
         }
     }
 
