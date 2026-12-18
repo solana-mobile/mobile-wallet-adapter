@@ -83,7 +83,7 @@ public abstract class LocalScenario extends BaseScenario {
         return new MobileWalletAdapterSession(
                 this,
                 new MobileWalletAdapterServer(mMobileWalletAdapterConfig, mIoLooper, mMethodHandlers),
-                mSessionStateCallbacks);
+                establishedSessionCallbacks(mSessionStateCallbacks));
     }
 
     private long getNoConnectionTimeout() {

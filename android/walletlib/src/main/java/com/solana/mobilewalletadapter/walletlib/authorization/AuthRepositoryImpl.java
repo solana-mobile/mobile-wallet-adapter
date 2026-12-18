@@ -91,6 +91,7 @@ public class AuthRepositoryImpl implements AuthRepository {
     public synchronized void stop() {
         Log.v(TAG, "Stopping AuthRepository");
         mAuthDb.close();
+        mInitialized = false; // a later call reopens the database via ensureStarted()
     }
 
     @GuardedBy("this")
