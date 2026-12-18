@@ -1,7 +1,7 @@
 name: Prod source
 
 on:
-  pull_request:
+  pull_request_target:
     branches: [ production ]
     types: [ opened, synchronize, reopened, edited ]
 
