@@ -50,6 +50,12 @@ function launchUrlThroughHiddenFrame(url: URL) {
 }
 
 async function launchAssociation(associationUrl: URL) {
+    if (associationUrl.protocol !== 'https:' && associationUrl.protocol !== 'solana-wallet:') {
+        throw new SolanaMobileWalletAdapterError(
+            SolanaMobileWalletAdapterErrorCode.ERROR_FORBIDDEN_WALLET_BASE_URL,
+            'Association URLs must use `https` or `solana-wallet`',
+        );
+    }
     if (associationUrl.protocol === 'https:') {
         // The association URL is an Android 'App Link' or iOS 'Universal Link'.
         // These are regular web URLs that are designed to launch an app if it

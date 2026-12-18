@@ -26,6 +26,24 @@ vi.mock('../src/getAssociateAndroidIntentURL.js', () => ({
 import { SolanaMobileWalletAdapterErrorCode } from '../src/errors.js';
 import { startNostrSession, startSession } from '../src/startSession.js';
 
+const FORBIDDEN_WALLET_BASE_URL_ERROR = expect.objectContaining({
+    code: SolanaMobileWalletAdapterErrorCode.ERROR_FORBIDDEN_WALLET_BASE_URL,
+    name: 'SolanaMobileWalletAdapterError',
+});
+
+function stubLaunchGlobals(userAgent: string) {
+    const frame = { contentWindow: { location: { href: '' } }, style: { display: '' } };
+    const mockAssign = vi.fn();
+    vi.stubGlobal('navigator', { userAgent });
+    vi.stubGlobal('document', { body: { appendChild: vi.fn() }, createElement: vi.fn(() => frame) });
+    vi.stubGlobal('window', {
+        addEventListener: vi.fn(),
+        location: { assign: mockAssign },
+        removeEventListener: vi.fn(),
+    });
+    return { frame, mockAssign };
+}
+
 beforeEach(() => {
     mockGetRandomAssociationPort.mockReturnValue(ASSOCIATION_PORT);
 });
@@ -157,9 +175,45 @@ describe('startSession', () => {
         expect(mockAssign).toHaveBeenCalledWith(associationUrl);
         expect(mockRemoveEventListener).toHaveBeenCalledWith('blur', expect.any(Function));
     });
+
+    it.each(['Firefox/123', 'Chrome/123'])(
+        'does not launch association URLs with other schemes (%s)',
+        async (userAgent) => {
+            const { frame, mockAssign } = stubLaunchGlobals(userAgent);
+            mockGetAssociateAndroidIntentURL.mockResolvedValue(new URL('foo:/v1/associate/local'));
+
+            await expect(startSession(ASSOCIATION_PUBLIC_KEY, ASSOCIATION_URL_BASE)).rejects.toEqual(
+                FORBIDDEN_WALLET_BASE_URL_ERROR,
+            );
+
+            expect(mockAssign).not.toHaveBeenCalled();
+            expect(frame.contentWindow.location.href).toBe('');
+        },
+    );
 });
 
 describe('startNostrSession', () => {
+    it.each(['Firefox/123', 'Chrome/123'])(
+        'does not launch association URLs with other schemes (%s)',
+        async (userAgent) => {
+            const { frame, mockAssign } = stubLaunchGlobals(userAgent);
+            mockGetNostrAssociateAndroidIntentURL.mockResolvedValue(new URL('foo:/v1/associate/local/nostr'));
+
+            await expect(
+                startNostrSession(
+                    ASSOCIATION_PUBLIC_KEY,
+                    NOSTR_CONNECTION_TYPE_LOCAL,
+                    NOSTR_RELAY_AUTHORITY,
+                    NOSTR_PUBLIC_KEY,
+                    ASSOCIATION_URL_BASE,
+                ),
+            ).rejects.toEqual(FORBIDDEN_WALLET_BASE_URL_ERROR);
+
+            expect(mockAssign).not.toHaveBeenCalled();
+            expect(frame.contentWindow.location.href).toBe('');
+        },
+    );
+
     it('launches https association URLs directly', async () => {
         const associationUrl = new URL('https://wallet.example/v1/associate/local/nostr');
         const mockAssign = vi.fn();
