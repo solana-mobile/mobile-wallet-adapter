@@ -244,6 +244,15 @@ public abstract class BaseScenario implements Scenario {
                         return;
                     }
 
+                    // Missing identity fields are stored as empty values when the auth record is issued
+                    final Uri identityUri = request.identityUri != null ? request.identityUri : Uri.EMPTY;
+                    if (!authRecord.identity.getUri().equals(identityUri)) {
+                        mIoHandler.post(() -> request.completeExceptionally(
+                                new MobileWalletAdapterServer.AuthorizationNotValidException(
+                                        "identity does not match specified auth_token")));
+                        return;
+                    }
+
                     if (request.chain != null && !authRecord.chain.equals(request.chain)) {
                         mIoHandler.post(() -> request.completeExceptionally(
                                 new MobileWalletAdapterServer.AuthorizationNotValidException(
