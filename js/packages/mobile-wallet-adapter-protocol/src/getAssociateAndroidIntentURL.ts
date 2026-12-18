@@ -36,7 +36,12 @@ function getIntentURL(methodPathname: string, intentUrlBase?: string) {
           methodPathname
         : // Method is a relative path. Merge it with the existing one.
           [...getPathParts(baseUrl.pathname), ...getPathParts(methodPathname)].join('/');
-    return new URL(pathname, baseUrl);
+    // Set the path on a copy of the base so the base path can't change the scheme or host.
+    const url = new URL(baseUrl);
+    url.pathname = pathname;
+    url.search = '';
+    url.hash = '';
+    return url;
 }
 
 export default async function getAssociateAndroidIntentURL(

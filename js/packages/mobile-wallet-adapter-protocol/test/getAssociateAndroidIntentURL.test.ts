@@ -10,6 +10,7 @@ import getAssociateAndroidIntentURL, {
 const ASSOCIATION_PUBLIC_KEY = {} as CryptoKey;
 const EXPORTED_KEY_BYTES = Uint8Array.of(251, 255);
 const REFLECTOR_ID = Uint8Array.of(251, 255);
+const SCHEME_LIKE_PATH_BASE = 'https://wallet.example/foo:bar//x';
 
 const { mockExportKey } = vi.hoisted(() => ({
     mockExportKey: vi.fn(),
@@ -77,6 +78,50 @@ describe('getAssociateAndroidIntentURL', () => {
                 name: 'SolanaMobileWalletAdapterError',
             }),
         );
+    });
+
+    it.each([
+        ['local', () => getAssociateAndroidIntentURL(ASSOCIATION_PUBLIC_KEY, 49152, SCHEME_LIKE_PATH_BASE)],
+        [
+            'remote',
+            () =>
+                getRemoteAssociateAndroidIntentURL(
+                    ASSOCIATION_PUBLIC_KEY,
+                    'reflector.example',
+                    REFLECTOR_ID,
+                    SCHEME_LIKE_PATH_BASE,
+                ),
+        ],
+        [
+            'nostr',
+            () =>
+                getNostrAssociateAndroidIntentURL(
+                    ASSOCIATION_PUBLIC_KEY,
+                    'local',
+                    'relay.example.com',
+                    'aa'.repeat(32),
+                    SCHEME_LIKE_PATH_BASE,
+                ),
+        ],
+    ])('keeps a %s association URL on the wallet base origin', async (_, build) => {
+        const url = await build();
+
+        expect(url.protocol).toBe('https:');
+        expect(url.host).toBe('wallet.example');
+        expect(url.pathname.startsWith('/foo:bar//x/v1/associate/')).toBe(true);
+    });
+
+    it('appends the method path to a multi-segment wallet base path once and drops its query and fragment', async () => {
+        const url = await getAssociateAndroidIntentURL(
+            ASSOCIATION_PUBLIC_KEY,
+            49152,
+            'https://wallet.example/mwa/app/?ref=1#frag',
+        );
+
+        expect(url.origin).toBe('https://wallet.example');
+        expect(url.pathname).toBe('/mwa/app/v1/associate/local');
+        expect(url.searchParams.get('ref')).toBeNull();
+        expect(url.hash).toBe('');
     });
 });
 
