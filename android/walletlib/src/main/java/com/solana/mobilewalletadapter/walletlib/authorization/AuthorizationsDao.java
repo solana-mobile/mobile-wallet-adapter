@@ -140,8 +140,9 @@ import java.util.List;
                         " INNER JOIN " + TABLE_WALLET_URI_BASE +
                         " ON " + TABLE_AUTHORIZATIONS + '.' + COLUMN_AUTHORIZATIONS_WALLET_URI_BASE_ID +
                         " = " + TABLE_WALLET_URI_BASE + '.' + COLUMN_WALLET_URI_BASE_ID +
-                        " WHERE " + TABLE_AUTHORIZATIONS + '.' + COLUMN_AUTHORIZATIONS_ID + "=?",
-                new String[]{tokenIdStr})) {
+                        " WHERE " + TABLE_AUTHORIZATIONS + '.' + COLUMN_AUTHORIZATIONS_ID + "=?" +
+                        " AND " + TABLE_AUTHORIZATIONS + '.' + COLUMN_AUTHORIZATIONS_IDENTITY_ID + "=?",
+                new String[]{tokenIdStr, Integer.toString(identityRecord.getId())})) {
             if (!cursor.moveToNext()) {
                 return null;
             }
