@@ -580,7 +580,7 @@ describe('adapter', () => {
                 minContextSlot: 123,
                 skipPreflight: true,
             }),
-        ).resolves.toBe(encodeAddress(Uint8Array.of(8, 8, 8)));
+        ).resolves.toBe('3hTu'); // base58 of [8, 8, 8], the encoding connection.sendRawTransaction returns
         expect(wallet.signAndSendImpl).toHaveBeenCalledWith({
             account,
             chain: 'solana:mainnet',
