@@ -59,6 +59,7 @@ import EmbeddedLoadingSpinner from './embedded-modal/loadingSpinner.js';
 import RemoteConnectionModal from './embedded-modal/remoteConnectionModal.js';
 import { checkLocalNetworkAccessPermission, isLocalWebSocketAvailable } from './getIsSupported.js';
 import { icon } from './icon.js';
+import { recordVersion } from './version.js';
 
 type WalletCapabilities = Awaited<ReturnType<GetCapabilitiesAPI['getCapabilities']>>;
 
@@ -297,6 +298,7 @@ export class LocalSolanaMobileWalletAdapterWallet
         onWalletNotFound = createDefaultWalletNotFoundHandler(),
         nostrRelay,
     }: LocalSolanaMobileWalletAdapterWalletConfig) {
+        recordVersion();
         this.#authorizationCache = authorizationCache;
         this.#appIdentity = appIdentity;
         this.#chains = chains;
@@ -844,6 +846,7 @@ export class RemoteSolanaMobileWalletAdapterWallet
     constructor(config: RemoteSolanaMobileWalletAdapterWalletConfig);
     constructor(config: NostrSolanaMobileWalletAdapterWalletConfig);
     constructor(config: RemoteSolanaMobileWalletAdapterWalletConfig | NostrSolanaMobileWalletAdapterWalletConfig) {
+        recordVersion();
         const {
             appIdentity,
             authorizationCache = createDefaultAuthorizationCache(),

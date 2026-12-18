@@ -24,6 +24,8 @@ import {
     base64ToUint8Array,
 } from '@solana-mobile/mobile-wallet-adapter-protocol/encoding';
 
+import { recordVersion } from './version.js';
+
 interface Web3SignAndSendTransactionsAPI {
     signAndSendTransactions<T extends LegacyTransaction | VersionedTransaction>(params: {
         minContextSlot?: number;
@@ -86,6 +88,7 @@ export async function transact<TReturn>(
     callback: (wallet: Web3MobileWallet) => TReturn,
     config?: WalletAssociationConfig,
 ): Promise<TReturn> {
+    recordVersion();
     const augmentedCallback: (wallet: MobileWallet) => TReturn = (wallet) => {
         return callback(augmentWalletAPI(wallet));
     };

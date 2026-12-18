@@ -33,6 +33,7 @@ import {
     SessionProperties,
     WalletAssociationConfig,
 } from './types.js';
+import { recordVersion } from './version.js';
 
 const WEBSOCKET_CONNECTION_CONFIG = {
     /**
@@ -127,6 +128,7 @@ export async function transact<TReturn>(
     callback: (wallet: MobileWallet) => TReturn,
     config?: WalletAssociationConfig,
 ): Promise<TReturn> {
+    recordVersion();
     const { wallet, close } = await startScenario(config);
     try {
         return await callback(await wallet);
@@ -136,6 +138,7 @@ export async function transact<TReturn>(
 }
 
 export async function startScenario(config?: WalletAssociationConfig): Promise<Scenario> {
+    recordVersion();
     assertSecureContext();
     const associationKeypair = await generateAssociationKeypair();
     const sessionPort = await startSession(associationKeypair.publicKey, config?.baseUri);
@@ -425,6 +428,7 @@ export async function startScenario(config?: WalletAssociationConfig): Promise<S
 }
 
 export async function startRemoteScenario(config: RemoteWalletAssociationConfig): Promise<RemoteScenario> {
+    recordVersion();
     assertSecureContext();
     const associationKeypair = await generateAssociationKeypair();
     const websocketURL = `wss://${config?.remoteHostAuthority}/reflect`;
@@ -753,6 +757,7 @@ export async function startRemoteScenario(config: RemoteWalletAssociationConfig)
 }
 
 export async function startNostrScenario(config: NostrWalletAssociationConfig): Promise<Scenario | RemoteScenario> {
+    recordVersion();
     assertSecureContext();
     const associationKeypair = await generateAssociationKeypair();
     const { privateKey: dappNostrPrivateKey, publicKey: dappNostrPubkey } = generateNostrKeypair();

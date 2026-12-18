@@ -6,6 +6,7 @@ import {
     isSolanaMobileWebShell,
     isWebView,
 } from './getIsSupported.js';
+import { recordVersion } from './version.js';
 import {
     LocalSolanaMobileWalletAdapterWallet,
     RemoteSolanaMobileWalletAdapterWallet,
@@ -15,6 +16,7 @@ import {
 export function registerMwa(
     config: SolanaMobileWalletAdapterWalletConfig & ({ remoteHostAuthority?: string } | { nostrRelay: string }),
 ) {
+    recordVersion();
     if (typeof window === 'undefined') {
         console.warn(`MWA not registered: no window object`);
         return;

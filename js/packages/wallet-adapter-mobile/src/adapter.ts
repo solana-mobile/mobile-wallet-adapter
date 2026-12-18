@@ -59,6 +59,7 @@ import {
 } from '@wallet-standard/core';
 
 import { getIsSupported } from './getIsSupported.js';
+import { recordVersion } from './version.js';
 
 export interface AuthorizationResultCache {
     clear(): Promise<void>;
@@ -145,6 +146,7 @@ abstract class BaseSolanaMobileWalletAdapter extends BaseSignInMessageSignerWall
         },
     ) {
         super();
+        recordVersion();
         // this.#chain = chainOrClusterToChainId(config.chain);
         this.#accountSelector = async (accounts: readonly WalletAccount[]) => {
             const selectedBase64EncodedAddress = await config.addressSelector.select(

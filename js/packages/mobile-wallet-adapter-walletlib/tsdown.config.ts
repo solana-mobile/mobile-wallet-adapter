@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { defineConfig, type DtsOptions, type UserConfig } from 'tsdown';
@@ -9,6 +9,10 @@ type TsdownPlugin = NonNullable<UserConfig['plugins']>;
 const DTS_OPTIONS: DtsOptions = {
     emitDtsOnly: true,
     sourcemap: true,
+};
+const MANIFEST = JSON.parse(readFileSync(path.join(process.cwd(), 'package.json'), 'utf8')) as {
+    name: string;
+    version: string;
 };
 const NODE_ENV_DEFINE_VALUE = process.env.NODE_ENV === undefined ? 'undefined' : JSON.stringify(process.env.NODE_ENV);
 
@@ -60,6 +64,8 @@ function createConfig({ entryName, runtime }: { entryName: string; runtime: Runt
         clean: false,
         cwd: process.cwd(),
         define: {
+            __VERSION__: JSON.stringify(MANIFEST.version),
+            __VERSION_MARKER__: JSON.stringify(`${MANIFEST.name}@${MANIFEST.version};`),
             'process.env.BROWSER': JSON.stringify(false),
             'process.env.NODE_ENV': NODE_ENV_DEFINE_VALUE,
         },
