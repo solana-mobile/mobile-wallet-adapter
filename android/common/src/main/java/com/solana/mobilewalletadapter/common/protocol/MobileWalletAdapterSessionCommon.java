@@ -157,19 +157,21 @@ public abstract class MobileWalletAdapterSessionCommon implements MessageReceive
     @Override
     public void send(@NonNull byte[] message) throws IOException {
         final byte[] encryptedPayload;
+        final MessageSender sender;
 
         Log.v(TAG, "send");
 
         synchronized (this) {
-            if (mState != State.ENCRYPTED_SESSION) {
+            if (mState != State.ENCRYPTED_SESSION || mMessageSender == null) {
                 throw new IOException("Cannot send in " + mState);
             }
 
             encryptedPayload = encryptSessionPayload(message);
+            sender = mMessageSender;
         }
 
         // Don't hold lock when calling into sender; it could lead to lock-ordering deadlocks.
-        mMessageSender.send(encryptedPayload);
+        sender.send(encryptedPayload);
     }
 
     @NonNull
@@ -206,6 +208,10 @@ public abstract class MobileWalletAdapterSessionCommon implements MessageReceive
     protected byte[] decryptSessionPayload(@NonNull byte[] payload) throws SessionMessageException {
         if (mCachedEncryptionKey == null) {
             throw new IllegalStateException("Cannot decrypt, no session key has been established");
+        }
+
+        if (payload.length < SEQ_NUM_LENGTH_BYTES + AES_IV_LENGTH_BYTES + AES_TAG_LENGTH_BYTES) {
+            throw new SessionMessageException("Encrypted message is shorter than the minimum length");
         }
 
         final int seqNum = ByteBuffer.wrap(payload, 0, SEQ_NUM_LENGTH_BYTES).getInt(); // Big-endian

@@ -17,6 +17,7 @@ import com.solana.mobilewalletadapter.common.protocol.MessageSender;
 import com.solana.mobilewalletadapter.walletlib.transport.websockets.ReflectorWebSocket;
 import org.java_websocket.client.WebSocketClient;
 import org.java_websocket.drafts.Draft_6455;
+import org.java_websocket.exceptions.WebsocketNotConnectedException;
 import org.java_websocket.handshake.ServerHandshake;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -198,7 +199,11 @@ public class NostrRelay implements MessageSender {
             throw new IOException("Send failed; session not ready");
         }
 
-        sendEvent(message);
+        try {
+            sendEvent(message);
+        } catch (WebsocketNotConnectedException e) {
+            throw new IOException("Send failed; WebSocket not connected", e);
+        }
     }
 
     private void doSubscribe() {

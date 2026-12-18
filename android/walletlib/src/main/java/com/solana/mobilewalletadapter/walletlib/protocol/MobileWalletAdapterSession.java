@@ -72,7 +72,11 @@ public class MobileWalletAdapterSession extends MobileWalletAdapterSessionCommon
 
         // Generate an EC key on the P-256 curve, and do ECDH to produce the shared secret
         final ECPublicKey ourPublicKey = generateSessionECDHKeyPair();
-        generateSessionECDHSecret(theirPublicKey);
+        try {
+            generateSessionECDHSecret(theirPublicKey);
+        } catch (UnsupportedOperationException e) {
+            throw new SessionMessageException("Failed generating ECDH secret from HELLO_REQ public key", e);
+        }
         doSessionEstablished();
 
         // Send a response to allow the counterparty to perform ECDH as well
@@ -119,7 +123,7 @@ public class MobileWalletAdapterSession extends MobileWalletAdapterSessionCommon
         final ECPublicKey otherPublicKey;
         try {
             otherPublicKey = ECDSAKeys.decodeP256PublicKey(message);
-        } catch (UnsupportedOperationException e) {
+        } catch (UnsupportedOperationException | IllegalArgumentException e) {
             throw new SessionMessageException("Failed decoding HELLO_REQ payload as EC P-256 public key", e);
         }
         Log.v(TAG, "Received public key " + otherPublicKey.getW().getAffineX() + "/" +

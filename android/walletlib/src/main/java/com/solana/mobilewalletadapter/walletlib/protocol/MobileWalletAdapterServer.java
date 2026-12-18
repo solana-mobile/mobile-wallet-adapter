@@ -95,6 +95,13 @@ public class MobileWalletAdapterServer extends JsonRpc20Server {
                             method + "' not available", null);
                     break;
             }
+        } catch (IllegalArgumentException e) {
+            Log.w(TAG, "Invalid params for id=" + id, e);
+            try {
+                handleRpcError(id, ERROR_INVALID_PARAMS, "invalid params: " + safeGetMessage(e), null);
+            } catch (IOException e2) {
+                Log.e(TAG, "Failed sending response for id=" + id, e2);
+            }
         } catch (IOException e) {
             Log.e(TAG, "Failed sending response for id=" + id, e);
         }
@@ -170,6 +177,10 @@ public class MobileWalletAdapterServer extends JsonRpc20Server {
         final String chain = !chainParam.isEmpty() ? chainParam
                 : !cluster.isEmpty() ? Identifier.clusterToChainIdentifier(cluster)
                 : authToken == null ? ProtocolContract.CHAIN_SOLANA_MAINNET : null;
+        if (chain != null && !Identifier.isValidIdentifier(chain)) {
+            handleRpcError(id, ERROR_INVALID_PARAMS, "When specified, chain must be a valid chain identifier", null);
+            return;
+        }
 
         final String[] features;
         try {
@@ -498,6 +509,7 @@ public class MobileWalletAdapterServer extends JsonRpc20Server {
         final JSONObject o = (JSONObject) params;
         if (o.keys().hasNext()) {
             handleRpcError(id, ERROR_INVALID_PARAMS, "params expected to be empty", null);
+            return;
         }
 
         final JSONObject result = new JSONObject();
