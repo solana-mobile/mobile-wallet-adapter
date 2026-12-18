@@ -3,6 +3,7 @@ import type { IdentifierArray } from '@wallet-standard/core';
 import { NativeModules, Platform } from 'react-native';
 
 import { SolanaMWAWalletLibError, SolanaMWAWalletLibErrorCode } from './errors.js';
+import { recordVersion } from './version.js';
 
 const LINKING_ERROR =
     `The package 'solana-mobile-wallet-adapter-walletlib' doesn't seem to be linked. Make sure: \n\n` +
@@ -54,6 +55,7 @@ export async function initializeMobileWalletAdapterSession(
     walletName: string,
     config: MobileWalletAdapterConfig,
 ): Promise<MWASessionId> {
+    recordVersion();
     try {
         return await initializeScenario(walletName, config);
     } catch (e) {

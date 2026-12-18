@@ -6,3 +6,4 @@ export {
     transact,
     type TransactionMessageWithFeePayerAndLifetime,
 } from './transact.js';
+export { VERSION } from './version.js';

@@ -2,6 +2,7 @@ import { EmitterSubscription, NativeEventEmitter } from 'react-native';
 
 import { MWASessionEvent, MWASessionEventType } from './mwaSessionEvents.js';
 import { MWARequest, MWARequestType } from './resolve.js';
+import { recordVersion } from './version.js';
 
 const MOBILE_WALLET_ADAPTER_EVENT_BRIDGE_NAME = 'MobileWalletAdapterServiceRequestBridge';
 type NativeMWAEvent = Readonly<{ __type?: unknown }>;
@@ -10,6 +11,7 @@ export function initializeMWAEventListener(
     handleRequest: (request: MWARequest) => void,
     handleSessionEvent: (sessionEvent: MWASessionEvent) => void,
 ): EmitterSubscription {
+    recordVersion();
     const mwaEventEmitter = new NativeEventEmitter();
     const listener = mwaEventEmitter.addListener(MOBILE_WALLET_ADAPTER_EVENT_BRIDGE_NAME, (nativeEvent) => {
         const event = nativeEvent as NativeMWAEvent;

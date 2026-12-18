@@ -24,6 +24,8 @@ import {
 } from '@solana-mobile/mobile-wallet-adapter-protocol';
 import { base64FromUint8Array, base64ToUint8Array } from '@solana-mobile/mobile-wallet-adapter-protocol/encoding';
 
+import { recordVersion } from './version.js';
+
 export type TransactionMessageWithFeePayerAndLifetime<TAddress extends string = string> = TransactionMessage &
     TransactionMessageWithFeePayer<TAddress> &
     TransactionMessageWithLifetime;
@@ -85,6 +87,7 @@ export async function transact<TReturn>(
     callback: (wallet: KitMobileWallet) => TReturn,
     config?: WalletAssociationConfig,
 ): Promise<TReturn> {
+    recordVersion();
     const augmentedCallback: (wallet: MobileWallet) => TReturn = (wallet) => {
         return callback(augmentWalletAPI(wallet));
     };

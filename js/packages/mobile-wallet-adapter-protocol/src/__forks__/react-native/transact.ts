@@ -4,6 +4,7 @@ import NativeSolanaMobileWalletAdapter from '../../codegenSpec/NativeSolanaMobil
 import { createMobileWalletProxy } from '../../createMobileWalletProxy.js';
 import { SolanaMobileWalletAdapterError, SolanaMobileWalletAdapterProtocolError } from '../../errors.js';
 import { MobileWallet, SessionProperties, WalletAssociationConfig } from '../../types.js';
+import { recordVersion } from '../../version.js';
 
 AppRegistry.registerHeadlessTask('SolanaMobileWalletAdapterSessionBackgroundTask', () => {
     return async () => {
@@ -84,6 +85,7 @@ export async function transact<TReturn>(
     callback: (wallet: MobileWallet) => TReturn,
     config?: WalletAssociationConfig,
 ): Promise<TReturn> {
+    recordVersion();
     let didSuccessfullyConnect = false;
     try {
         const sessionProperties: SessionProperties = await SolanaMobileWalletAdapter.startSession(config);
