@@ -35,7 +35,8 @@ class SolanaMobileWalletAdapterWalletLibModule(val reactContext: ReactApplicatio
     override fun getName() = "SolanaMobileWalletAdapterWalletLib"
 
     override val coroutineContext =
-        Dispatchers.IO + CoroutineName("SolanaMobileWalletAdapterWalletLibModuleScope") + SupervisorJob()
+        Dispatchers.IO + CoroutineName("SolanaMobileWalletAdapterWalletLibModuleScope") + SupervisorJob() +
+            CoroutineExceptionHandler { _, e -> Log.e(TAG, "Unhandled exception in bridge call", e) }
 
     // Session events that notify about the lifecycle of the Scenario session. We are choosing
     // to go with the naming convention Session rather than Scenario for readability.
@@ -173,10 +174,15 @@ class SolanaMobileWalletAdapterWalletLibModule(val reactContext: ReactApplicatio
             return@launch
         }
 
-        scenarioUri = uri
-
-        val kotlinConfig =
+        val kotlinConfig = try {
             json.decodeFromString(MobileWalletAdapterConfigSerializer, config)
+        } catch (e: Exception) {
+            Log.e(TAG, "Invalid wallet config", e)
+            promise.reject(e)
+            return@launch
+        }
+
+        scenarioUri = uri
 
         // created a scenario, told it to start (kicks off some threads in the background)
         // we've kept a reference to it in the global state of this module (scenario)
@@ -214,11 +220,6 @@ class SolanaMobileWalletAdapterWalletLibModule(val reactContext: ReactApplicatio
                 MobileWalletAdapterRequestSerializer,
                 requestJson
             )
-        val response =
-            json.decodeFromString(
-                MobileWalletAdapterResponseSerializer,
-                responseJson
-            )
         val pendingRequest = pendingRequests[completedRequest.requestId]
 
         if (completedRequest.sessionId != scenarioId) {
@@ -229,6 +230,13 @@ class SolanaMobileWalletAdapterWalletLibModule(val reactContext: ReactApplicatio
             )
             return@launch
         }
+
+        try {
+        val response =
+            json.decodeFromString(
+                MobileWalletAdapterResponseSerializer,
+                responseJson
+            )
 
         fun completeWithInvalidResponse() {
             pendingRequest?.request?.completeWithInternalError(
@@ -411,6 +419,10 @@ class SolanaMobileWalletAdapterWalletLibModule(val reactContext: ReactApplicatio
 
                     else -> completeWithInvalidResponse()
                 }
+        }
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to process response for request ${completedRequest.requestId}", e)
+            pendingRequest?.request?.completeWithInternalError(e)
         }
         }
     }
