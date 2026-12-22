@@ -2,6 +2,7 @@ package com.solanamobile.mobilewalletadapterwalletlib.reactnative
 
 import android.util.Log
 import android.os.Build
+import android.content.pm.PackageManager
 import com.facebook.react.bridge.*
 import com.solana.digitalassetlinks.AndroidAppPackageVerifier
 import java.net.URI
@@ -35,6 +36,10 @@ class SolanaMobileDigitalAssetLinksModule(val reactContext: ReactApplicationCont
         } catch (e: AndroidAppPackageVerifier.CouldNotVerifyPackageException) {
             Log.w(TAG, "Package verification failed for package=$packageName, clientIdentityUri=$clientIdentityUri")
             false
+        } catch (e: IllegalArgumentException) {
+            // java.net.URI rejects some strings that android.net.Uri accepts (e.g. unescaped spaces)
+            Log.w(TAG, "Package verification failed, invalid clientIdentityUri=$clientIdentityUri")
+            false
         }
         promise.resolve(verified)
     }
@@ -51,10 +56,15 @@ class SolanaMobileDigitalAssetLinksModule(val reactContext: ReactApplicationCont
     @ReactMethod
     fun getUidForPackage(packageName: String, promise: Promise) {
         val packageManager = reactContext.getPackageManager()
-        val uid = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            packageManager.getPackageUid(packageName, 0)
-        } else {
-            packageManager.getApplicationInfo(packageName, 0).uid
+        val uid = try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                packageManager.getPackageUid(packageName, 0)
+            } else {
+                packageManager.getApplicationInfo(packageName, 0).uid
+            }
+        } catch (e: PackageManager.NameNotFoundException) {
+            promise.reject(Error("Cannot get UID for package: $packageName not found"))
+            return
         }
         promise.resolve(uid)
     }

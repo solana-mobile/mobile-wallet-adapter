@@ -67,10 +67,11 @@ internal fun JsonObject.toReadableMap(): ReadableMap {
         val key = iterator.next()
         when (val value = this[key]) {
             is JsonPrimitive -> when {
+                // checked first: the *OrNull accessors also parse quoted strings like "123"
+                value.isString -> map.putString(key, value.content)
                 value.booleanOrNull != null -> map.putBoolean(key, value.boolean)
                 value.doubleOrNull != null -> map.putDouble(key, value.double)
                 value.intOrNull != null -> map.putInt(key, value.int)
-                value.isString -> map.putString(key, value.content)
             }
             is JsonArray -> map.putArray(key, value.toReadableArray())
             is JsonObject -> map.putMap(key, value.toReadableMap())
@@ -85,10 +86,10 @@ internal fun JsonArray.toReadableArray(): ReadableArray {
     for (i in 0 until size) {
         when (val value = this[i]) {
             is JsonPrimitive -> when {
+                value.isString -> array.pushString(value.content)
                 value.booleanOrNull != null -> array.pushBoolean(value.boolean)
                 value.doubleOrNull != null -> array.pushDouble(value.double)
                 value.intOrNull != null -> array.pushInt(value.int)
-                value.isString -> array.pushString(value.toString())
             }
             is JsonArray -> array.pushArray(value.toReadableArray())
             is JsonObject -> array.pushMap(value.toReadableMap())
