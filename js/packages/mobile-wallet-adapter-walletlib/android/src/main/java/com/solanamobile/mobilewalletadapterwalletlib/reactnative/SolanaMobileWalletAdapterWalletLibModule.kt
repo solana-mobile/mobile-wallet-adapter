@@ -1,5 +1,7 @@
 package com.solanamobile.mobilewalletadapterwalletlib.reactnative
 
+import android.app.Activity
+import android.content.Intent
 import android.net.Uri
 import android.util.Log
 import com.facebook.react.bridge.*
@@ -11,6 +13,7 @@ import com.solana.mobilewalletadapter.walletlib.authorization.AuthIssuerConfig
 import com.solana.mobilewalletadapter.walletlib.scenario.*
 import com.solana.mobilewalletadapter.walletlib.scenario.AuthorizedAccount
 import com.solanamobile.mobilewalletadapterwalletlib.reactnative.model.*
+import java.lang.ref.WeakReference
 import java.util.UUID
 import kotlinx.coroutines.*
 import kotlinx.serialization.json.Json
@@ -101,19 +104,30 @@ class SolanaMobileWalletAdapterWalletLibModule(val reactContext: ReactApplicatio
     }
 
     // currently we only allow a single scenario to exist at a time
+    // id of the most recently created scenario; kept after it completes so its final events still reach JS
+    @Volatile
     private var scenarioId: String? = null
     private var scenarioUri: Uri? = null
     private var scenario: Scenario? = null
         set(value) {
-            value?.let { scenarioId = UUID.randomUUID().toString() }
-                ?: run {
-                    scenarioUri = null
-                    scenarioId = null
-                    scenario?.close()
-                }
+            if (value == null) scenarioUri = null
             pendingRequests.clear()
+            val previous = field
             field = value
+            previous?.close()
         }
+
+    // singleTask activities receive new association intents via onNewIntent, which does not update getIntent()
+    @Volatile
+    private var newIntent: Pair<WeakReference<Activity>, Intent>? = null
+
+    init {
+        reactContext.addActivityEventListener(object : BaseActivityEventListener() {
+            override fun onNewIntent(intent: Intent) {
+                newIntent = reactContext.getCurrentActivity()?.let { WeakReference(it) to intent }
+            }
+        })
+    }
 
     // very basic/naive implememtion of request cache.
     // we could replace this with an abstraction that has expiration, persistance, etc.
@@ -137,8 +151,12 @@ class SolanaMobileWalletAdapterWalletLibModule(val reactContext: ReactApplicatio
         promise: Promise,
     ) {
         launch {
-        // Get the intent that started this activity
-        val intent = reactContext.getCurrentActivity()?.intent
+        // Get the newest intent delivered to the current activity, else the intent that started it
+        val activity = reactContext.getCurrentActivity()
+        val intent = newIntent
+            ?.takeIf { activity != null && it.first.get() === activity && it.second.data != null }
+            ?.second
+            ?: activity?.intent
         if (intent == null) {
             Log.e(TAG, "Unable to get intent in current context")
             promise.reject(ErrorCode.ERROR_INTENT_DATA_NOT_FOUND.code, "Unable to get intent in current context")
@@ -182,17 +200,20 @@ class SolanaMobileWalletAdapterWalletLibModule(val reactContext: ReactApplicatio
         // we've kept a reference to it in the global state of this module (scenario)
         // this won't be garbage collected and will just run, sit & wait for an incoming
         // connection
-        scenario =
+        val sessionId = UUID.randomUUID().toString()
+        val newScenario =
             associationUri.createScenario(
                 reactContext,
                 kotlinConfig,
                 AuthIssuerConfig(walletName),
-                MobileWalletAdapterScenarioCallbacks()
-            ).also {
-                it.start()
-            }
+                MobileWalletAdapterScenarioCallbacks(sessionId)
+            )
+        // switch the id before the previous scenario is closed so its remaining callbacks are ignored
+        scenarioId = sessionId
+        scenario = newScenario
+        newScenario.start()
 
-        promise.resolve(scenarioId)
+        promise.resolve(sessionId)
         Log.d(TAG, "scenario created: $walletName")
         }
     }
@@ -221,7 +242,7 @@ class SolanaMobileWalletAdapterWalletLibModule(val reactContext: ReactApplicatio
             )
         val pendingRequest = pendingRequests[completedRequest.requestId]
 
-        if (completedRequest.sessionId != scenarioId) {
+        if (completedRequest.sessionId != scenarioId || scenario == null) {
             sendSessionEventToReact(
                 MobileWalletAdapterSessionEvent.ScenarioError(
                     "Invalid session (${completedRequest.sessionId}). This session does not exist/is no longer active."
@@ -425,7 +446,10 @@ class SolanaMobileWalletAdapterWalletLibModule(val reactContext: ReactApplicatio
                     )
             )
 
-    private fun sendSessionEventToReact(sessionEvent: MobileWalletAdapterSessionEvent) {
+    private fun sendSessionEventToReact(
+        sessionEvent: MobileWalletAdapterSessionEvent,
+        sessionId: String? = scenarioId
+    ) {
         val eventInfo =
             when (sessionEvent) {
                 is MobileWalletAdapterSessionEvent.None -> null
@@ -450,7 +474,7 @@ class SolanaMobileWalletAdapterWalletLibModule(val reactContext: ReactApplicatio
                     }
             }
 
-        eventInfo?.putString("sessionId", scenarioId)
+        eventInfo?.putString("sessionId", sessionId)
 
         eventInfo?.let {
             sendEvent(
@@ -461,12 +485,15 @@ class SolanaMobileWalletAdapterWalletLibModule(val reactContext: ReactApplicatio
         }
     }
 
-    private fun sendWalletServiceRequestToReact(request: MobileWalletAdapterRemoteRequest) {
+    private fun sendWalletServiceRequestToReact(
+        sessionId: String,
+        request: MobileWalletAdapterRemoteRequest
+    ) {
         val surrogate =
             when (request) {
                 is MobileWalletAdapterRemoteRequest.AuthorizeDapp ->
                     AuthorizeDapp(
-                        scenarioId!!,
+                        sessionId,
                         request.request.chain,
                         request.request
                             .identityName,
@@ -485,7 +512,7 @@ class SolanaMobileWalletAdapterWalletLibModule(val reactContext: ReactApplicatio
 
                 is MobileWalletAdapterRemoteRequest.ReauthorizeDapp ->
                     ReauthorizeDapp(
-                        scenarioId!!,
+                        sessionId,
                         request.request.chain,
                         request.request
                             .identityName,
@@ -500,7 +527,7 @@ class SolanaMobileWalletAdapterWalletLibModule(val reactContext: ReactApplicatio
 
                 is MobileWalletAdapterRemoteRequest.DeauthorizeDapp ->
                     DeauthorizeDapp(
-                        scenarioId!!,
+                        sessionId,
                         request.request.chain,
                         request.request
                             .identityName,
@@ -515,7 +542,7 @@ class SolanaMobileWalletAdapterWalletLibModule(val reactContext: ReactApplicatio
 
                 is MobileWalletAdapterRemoteRequest.SignMessages ->
                     SignMessages(
-                        scenarioId!!,
+                        sessionId,
                         request.request.chain,
                         request.request
                             .identityName,
@@ -532,7 +559,7 @@ class SolanaMobileWalletAdapterWalletLibModule(val reactContext: ReactApplicatio
 
                 is MobileWalletAdapterRemoteRequest.SignTransactions ->
                     SignTransactions(
-                        scenarioId!!,
+                        sessionId,
                         request.request.chain,
                         request.request
                             .identityName,
@@ -549,7 +576,7 @@ class SolanaMobileWalletAdapterWalletLibModule(val reactContext: ReactApplicatio
 
                 is MobileWalletAdapterRemoteRequest.SignAndSendTransactions ->
                     SignAndSendTransactions(
-                        scenarioId!!,
+                        sessionId,
                         request.request.chain,
                         request.request
                             .identityName,
@@ -602,40 +629,59 @@ class SolanaMobileWalletAdapterWalletLibModule(val reactContext: ReactApplicatio
             .emit(eventName, params)
     }
 
-    private inner class MobileWalletAdapterScenarioCallbacks : LocalScenario.Callbacks {
+    private inner class MobileWalletAdapterScenarioCallbacks(
+        private val sessionId: String
+    ) : LocalScenario.Callbacks {
+        // a scenario replaced by a newer one must not reach JS or change the current state
+        private fun isCurrent() = sessionId == scenarioId
+
+        private fun sendSessionEvent(sessionEvent: MobileWalletAdapterSessionEvent) {
+            if (isCurrent()) sendSessionEventToReact(sessionEvent, sessionId)
+        }
+
+        private fun queueRequest(request: MobileWalletAdapterRemoteRequest) {
+            if (!isCurrent()) {
+                request.request.cancel()
+                return
+            }
+            pendingRequests.put(request.id, request)
+            sendWalletServiceRequestToReact(sessionId, request)
+        }
+
         /* Session Events */
         override fun onScenarioReady() {
-            sendSessionEventToReact(MobileWalletAdapterSessionEvent.ScenarioReady)
+            sendSessionEvent(MobileWalletAdapterSessionEvent.ScenarioReady)
         }
 
         override fun onScenarioServingClients() {
-            sendSessionEventToReact(
+            sendSessionEvent(
                 MobileWalletAdapterSessionEvent.ScenarioServingClients
             )
         }
 
         override fun onScenarioServingComplete() {
             launch(Dispatchers.Main) {
+                if (!isCurrent()) return@launch
                 scenario = null
-                sendSessionEventToReact(MobileWalletAdapterSessionEvent.ScenarioServingComplete)
+                sendSessionEvent(MobileWalletAdapterSessionEvent.ScenarioServingComplete)
             }
         }
 
         override fun onScenarioComplete() {
-            sendSessionEventToReact(MobileWalletAdapterSessionEvent.ScenarioComplete)
+            sendSessionEvent(MobileWalletAdapterSessionEvent.ScenarioComplete)
         }
 
         override fun onScenarioError() {
-            sendSessionEventToReact(MobileWalletAdapterSessionEvent.ScenarioError())
+            sendSessionEvent(MobileWalletAdapterSessionEvent.ScenarioError())
         }
 
         override fun onScenarioTeardownComplete() {
-            sendSessionEventToReact(MobileWalletAdapterSessionEvent.ScenarioTeardownComplete)
-            sendSessionEventToReact(MobileWalletAdapterSessionEvent.SessionTerminated)
+            sendSessionEvent(MobileWalletAdapterSessionEvent.ScenarioTeardownComplete)
+            sendSessionEvent(MobileWalletAdapterSessionEvent.SessionTerminated)
         }
 
         override fun onLowPowerAndNoConnection() {
-            sendSessionEventToReact(
+            sendSessionEvent(
                 MobileWalletAdapterSessionEvent.LowPowerNoConnection
             )
         }
@@ -643,26 +689,22 @@ class SolanaMobileWalletAdapterWalletLibModule(val reactContext: ReactApplicatio
         /* Remote Requests */
         override fun onAuthorizeRequest(request: AuthorizeRequest) {
             val request = MobileWalletAdapterRemoteRequest.AuthorizeDapp(request)
-            pendingRequests.put(request.id, request)
-            sendWalletServiceRequestToReact(request)
+            queueRequest(request)
         }
 
         override fun onReauthorizeRequest(request: ReauthorizeRequest) {
             val request = MobileWalletAdapterRemoteRequest.ReauthorizeDapp(request)
-            pendingRequests.put(request.id, request)
-            sendWalletServiceRequestToReact(request)
+            queueRequest(request)
         }
 
         override fun onSignTransactionsRequest(request: SignTransactionsRequest) {
             val request = MobileWalletAdapterRemoteRequest.SignTransactions(request)
-            pendingRequests.put(request.id, request)
-            sendWalletServiceRequestToReact(request)
+            queueRequest(request)
         }
 
         override fun onSignMessagesRequest(request: SignMessagesRequest) {
             val request = MobileWalletAdapterRemoteRequest.SignMessages(request)
-            pendingRequests.put(request.id, request)
-            sendWalletServiceRequestToReact(request)
+            queueRequest(request)
         }
 
         override fun onSignAndSendTransactionsRequest(
@@ -674,14 +716,12 @@ class SolanaMobileWalletAdapterWalletLibModule(val reactContext: ReactApplicatio
                     request,
                     endpointUri
                 )
-            pendingRequests.put(request.id, request)
-            sendWalletServiceRequestToReact(request)
+            queueRequest(request)
         }
 
         override fun onDeauthorizedEvent(event: DeauthorizedEvent) {
             val request = MobileWalletAdapterRemoteRequest.DeauthorizeDapp(event)
-            pendingRequests.put(request.id, request)
-            sendWalletServiceRequestToReact(request)
+            queueRequest(request)
         }
     }
 
